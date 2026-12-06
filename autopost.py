@@ -61,19 +61,21 @@ def publish_post(user_id: str, post: dict, token: str, repo: str, branch: str) -
     mtype = post["media_type"]
     text = post["text"]
     images = post.get("images", [])
+    topic_tag = post.get("topic_tag", "").strip()
 
     if mtype == "TEXT":
-        c = api_request("POST", f"{user_id}/threads", {"media_type": "TEXT", "text": text}, token)
+        params = {"media_type": "TEXT", "text": text}
+        if topic_tag:
+            params["topic_tag"] = topic_tag
+        c = api_request("POST", f"{user_id}/threads", params, token)
         cid = c["id"]
         time.sleep(3)
     elif mtype == "IMAGE":
         img_url = raw_image_url(repo, branch, images[0])
-        c = api_request(
-            "POST",
-            f"{user_id}/threads",
-            {"media_type": "IMAGE", "image_url": img_url, "text": text},
-            token,
-        )
+        params = {"media_type": "IMAGE", "image_url": img_url, "text": text}
+        if topic_tag:
+            params["topic_tag"] = topic_tag
+        c = api_request("POST", f"{user_id}/threads", params, token)
         cid = c["id"]
         wait_container_finished(cid, token)
     elif mtype == "CAROUSEL":
@@ -89,12 +91,10 @@ def publish_post(user_id: str, post: dict, token: str, repo: str, branch: str) -
             child_ids.append(child["id"])
         for child_id in child_ids:
             wait_container_finished(child_id, token)
-        parent = api_request(
-            "POST",
-            f"{user_id}/threads",
-            {"media_type": "CAROUSEL", "children": ",".join(child_ids), "text": text},
-            token,
-        )
+        params = {"media_type": "CAROUSEL", "children": ",".join(child_ids), "text": text}
+        if topic_tag:
+            params["topic_tag"] = topic_tag
+        parent = api_request("POST", f"{user_id}/threads", params, token)
         cid = parent["id"]
         wait_container_finished(cid, token)
     else:
