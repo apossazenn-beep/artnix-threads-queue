@@ -1,0 +1,58 @@
+name: Threads Cloud Autoposter (8-10 Dec)
+
+on:
+  schedule:
+    # Runs every 30 minutes 24/7 in GitHub cloud (works with laptop OFF)
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run only (validate without publishing)"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: threads-autopost-lock
+  cancel-in-progress: false
+
+jobs:
+  publish-due-post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout queue repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check & publish next due Threads post
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_USER_ID: "29358954637092619"
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          THREADS_MEDIA_BRANCH: "main"
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            python autopost.py --dry-run
+          else
+            python autopost.py
+          fi
+
+      - name: Commit published_state.json if updated
+        run: |
+          if ! git diff --quiet published_state.json; then
+            git config user.name "artnix-autoposter[bot]"
+            git config user.email "bot@users.noreply.github.com"
+            git add published_state.json
+            git commit -m "Mark Threads post as published [skip ci]"
+            git push
+          fi
