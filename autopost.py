@@ -78,25 +78,34 @@ def publish_post(user_id: str, post: dict, token: str, repo: str, branch: str) -
         c = api_request("POST", f"{user_id}/threads", params, token)
         cid = c["id"]
         wait_container_finished(cid, token)
+    elif mtype == "VIDEO":
+        vid_url = raw_image_url(repo, branch, images[0])
+        params = {"media_type": "VIDEO", "video_url": vid_url, "text": text}
+        if topic_tag:
+            params["topic_tag"] = topic_tag
+        c = api_request("POST", f"{user_id}/threads", params, token)
+        cid = c["id"]
+        wait_container_finished(cid, token, timeout_s=180)
     elif mtype == "CAROUSEL":
         child_ids: list[str] = []
+        has_video = False
         for fn in images:
-            img_url = raw_image_url(repo, branch, fn)
-            child = api_request(
-                "POST",
-                f"{user_id}/threads",
-                {"media_type": "IMAGE", "image_url": img_url, "is_carousel_item": "true"},
-                token,
-            )
+            media_url = raw_image_url(repo, branch, fn)
+            if fn.lower().endswith((".mp4", ".mov")):
+                has_video = True
+                child_params = {"media_type": "VIDEO", "video_url": media_url, "is_carousel_item": "true"}
+            else:
+                child_params = {"media_type": "IMAGE", "image_url": media_url, "is_carousel_item": "true"}
+            child = api_request("POST", f"{user_id}/threads", child_params, token)
             child_ids.append(child["id"])
         for child_id in child_ids:
-            wait_container_finished(child_id, token)
+            wait_container_finished(child_id, token, timeout_s=180 if has_video else 90)
         params = {"media_type": "CAROUSEL", "children": ",".join(child_ids), "text": text}
         if topic_tag:
             params["topic_tag"] = topic_tag
         parent = api_request("POST", f"{user_id}/threads", params, token)
         cid = parent["id"]
-        wait_container_finished(cid, token)
+        wait_container_finished(cid, token, timeout_s=180 if has_video else 90)
     else:
         raise ValueError(f"Unsupported media_type: {mtype}")
 
