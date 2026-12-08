@@ -1,6 +1,9 @@
 name: Threads Cloud Autoposter (8-10 Dec)
 
 on:
+  push:
+    paths:
+      - "trigger.txt"
   schedule:
     # Runs every 30 minutes 24/7 in GitHub cloud (works with laptop OFF)
     - cron: "*/30 * * * *"
