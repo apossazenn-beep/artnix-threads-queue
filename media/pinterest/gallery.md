@@ -1,11 +1,18 @@
-# ARTNIX Portfolio Showcase
+# ARTNIX | Дизайн для бизнеса и агентств
 
-![MONOLIT FORUM](../d3_p2_monolit_img.jpg)
-![STALPROM FASAD](../d3_p4_stalprom_img.jpg)
-![VEKTOR METRIKA](../d2_p4_vektor_img.jpg)
-![LINIA ESTETIKI](linia_estetiki.jpg)
-![ATELE FORMA](atele_forma.jpg)
-![ROSA BOTANIKA](rosa_botanika.jpg)
-![KRONA IDENTITY](krona_identity.jpg)
-![VELES MEBEL](veles_mebel_vk.jpg)
-![TRANSVEKTOR](transvektor_16x9.jpg)
+Сайты, фирменный стиль, упаковка, презентации и UI под ключ. Показываем первый экран до оплаты.
+
+- **Telegram-канал с работами:** https://t.me/octagon_cards
+- **Связаться по проекту:** https://t.me/artnixmgr
+
+---
+
+![МОНОЛИТ ФОРУМ](../d3_p2_monolit_img.jpg)
+![СТАЛЬПРОМ ФАСАД](../d3_p4_stalprom_img.jpg)
+![ВЕКТОР МЕТРИКА](../d2_p4_vektor_img.jpg)
+![Линия Эстетики](linia_estetiki.jpg)
+![Ателье Форма](atele_forma.jpg)
+![Роса Ботаника](rosa_botanika.jpg)
+![КРОНА](krona_identity.jpg)
+![Велес Мебель](veles_mebel_vk.jpg)
+![ТрансВектор](transvektor_16x9.jpg)
